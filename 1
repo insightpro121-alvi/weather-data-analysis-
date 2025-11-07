@@ -1,0 +1,69 @@
+#advanced weather data analysis 
+# iam using smaal arrays for my understanding and for easy program
+#  
+tmax=[32,34,55,46,48,34,33]   #daily high temprture
+tmin=[18,29,12,23,15,13,23]   #daily low temp
+humidity=[45,34,45,56,67,78,45]
+pressure=[1010, 1020,1030,1333,1023,1043]
+
+
+def mean(values):
+    return sum(values)/len(values)
+
+def moving_average(values,window=3):
+    """ calculate 3 days moving average"""
+    result=[]
+    for i in range(len(values)-window+1 ):
+        avg=mean(values [i:i+window])
+        result.append(round(avg, 2))
+        return result
+    
+    # 1 week analysis -------------------
+print(" 3 days  moving average  (temp):", moving_average (tmax,3))
+print("3 days moving average (humidity) :", moving_average (humidity,3))
+
+# --------------heatwave detection_____________________---
+def detect_heatwave(tmax,tmin):
+    count=0
+    for i in range(len( tmax)):
+        avg=(tmax[i]+tmin[i]  )
+        avg = (tmax[i] + tmin[i]) / 2
+        if tmax[i] > 35 and tmin[i] > 25 and avg > 30:
+            count += 1
+        else:
+            count = 0
+        if count >= 5:
+            return " Heatwave Detected!"
+    return "No Heatwave"
+print("heatwave status  :",detect_heatwave (tmax,tmin))
+
+# growing degree days ________________________________
+def growing_degree_days(tmax,tmin,base_temp=10 ):
+    total=0
+    for i in range(len(tmax)):
+
+         avg = (tmax[i] + tmin[i]) / 2
+         gdd = avg - base_temp
+    if gdd > 0:
+            total += gdd
+    return round(total, 2)
+print(" total  gdd :",growing_degree_days(tmax,tmin))
+
+
+#temprature humidity index -------------------------------------
+def temprature_humidity_index(T,RH):
+    THI = T - (0.55 - 0.0055 * RH) * (T - 14.5)
+    return round(THI,2)
+
+THI_values = [temprature_humidity_index(tmax[i], humidity[i]) for i in range(len(tmax))]
+print("THI Values:", THI_values)
+  
+# rapid temprature change _________________________
+def rapid_change(tmax,threshold=3):
+    changes=[]
+    for i in range(1,len(tmax)):
+        diff = abs(tmax[i] - tmax[i-1])
+        if diff > threshold:
+            changes.append((i, diff))
+    return changes
+print("rapid temprature changes(>3°C):", rapid_change(tmax))
